@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Obnoviť YouTube, Instagram, Facebook
+      - name: Obnoviť YouTube, Instagram, Facebook, TikTok
         env:
           PANEL_TOKENS: ${{ secrets.PANEL_TOKENS }}
         run: python3 .github/scripts/panel_refresh.py
