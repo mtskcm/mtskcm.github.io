@@ -104,7 +104,7 @@ for c in D['clients']:
         if v['video_id'] in vid:
             ins = call(f"{G}/{vid[v['video_id']]}/video_insights", {'access_token': t})
             x = {d['name']: (d.get('values') or [{}])[0].get('value') for d in ins.get('data', [])}
-            kw.update(views=x.get('blue_reels_play_count'), reach=x.get('post_impressions_unique'))
+            kw.update(views=x.get('fb_reels_total_plays') or x.get('blue_reels_play_count'), reach=x.get('post_impressions_unique'))
         upd(v, **kw)
 
 # TikTok – štatistiky existujúcich videí cez /video/query/ (sandbox API)
