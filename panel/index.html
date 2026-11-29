@@ -246,6 +246,7 @@ h3.nh:not(:first-child) { margin-top: 18px }
 #anbox .seg { margin-bottom: 4px }
 #anbox .vitem a { text-decoration: none } #anbox .vitem a:hover { text-decoration: underline }
 /* tabuľky v2 */
+.ct td.vb { white-space: normal; min-width: 180px; color: #e2e5eb } .ct .barc { min-width: 200px }
 .bh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px } .bh h2 { margin: 0 }
 table.tb { font-size: 14.5px }
 .tb th { font: 500 13px var(--body); color: var(--muted); border-bottom: 1px solid var(--line); padding: 8px 10px }
@@ -763,6 +764,22 @@ function bucketRows(a, key) {
   const mx = Math.max(1, ...r.map(x => x.m));
   return r.map(x => `<div class="wr"><span>${x.l} <small style="color:#8e94a3">(${x.n})</small></span><span class="t"><i style="width:${x.m / mx * 100}%;background:${x.m === mx ? 'var(--c)' : '#4a4f5c'}"></i></span><b>${fmt(x.m)}</b></div>`).join('');
 }
+function chanTable(list, withBrand) {
+  const rows = [];
+  list.forEach(x => { const A = (x.analysis || {}).platforms || {}, N = x.channel_notes || {};
+    Object.keys(PL).forEach(p => { const P = A[p]; if (!P || (st.plat !== 'all' && st.plat !== p)) return; const ch = P.channel || {};
+      const vb = ((N[p] || '').match(/\*\*(.+?)\*\*/) || [])[1] || (ch.flat ? 'Plochý kanál' : '');
+      const acc = (x.accounts || {})[p] || {};
+      rows.push({x, p, ch, vb, fol: acc.followers, fd: acc.followers_delta}); }); });
+  rows.sort((a, b) => num(b.ch.total) - num(a.ch.total));
+  const mx = Math.max(1, ...rows.map(r => num(r.ch.median)));
+  const pc0 = v => v == null ? '–' : Math.round(v * 100) + ' %';
+  return `<div class="scroll"><table class="tb ct"><tr>${withBrand ? '<th>Značka</th>' : ''}<th>Kanál</th><th>Medián na video</th><th class="n">Prerazilo</th><th class="n">Top 3 videá</th><th class="n">Pod 50</th><th class="n">Sledujúci</th><th>Hodnotenie</th></tr>` +
+    rows.map(r => `<tr>${withBrand ? `<td><span class="pd" style="--c:${bcol(r.x)}"></span>${esc(r.x.name)}</td>` : ''}<td><span class="pd" style="--c:${PL[r.p][1]}"></span>${PL[r.p][0]}</td>
+      <td class="barc"><div class="barw"><span class="ib"><i style="width:${num(r.ch.median) / mx * 100}%;background:${PL[r.p][1]}"></i></span><span class="m">${fmt(num(r.ch.median))}</span></div></td>
+      <td class="n">${pc0(r.ch.hit_rate)}</td><td class="n">${pc0(r.ch.top3_share)}</td><td class="n">${pc0(r.ch.under50)}</td>
+      <td class="n">${r.fol ? fmt(+r.fol) : '–'}${r.fd ? ` <span class="${r.fd > 0 ? 'up' : 'down'}">${r.fd > 0 ? '+' : ''}${r.fd}</span>` : ''}</td><td class="vb">${esc(r.vb.replace(/\.$/, ''))}</td></tr>`).join('') + '</table></div>';
+}
 const tkey = v => { if (!v.time) return null; const h = +v.time.slice(0, 2); return h < 9 ? ['ráno', 0] : h < 13 ? ['dopoludnie', 1] : h < 17 ? ['popoludnie', 2] : h < 21 ? ['večer', 3] : ['neskoro', 4]; };
 const lkey = v => { const d = +v.duration_s; if (!d) return null; return d < 30 ? ['do 30 s', 0] : d < 45 ? ['30–45 s', 1] : d < 60 ? ['45–60 s', 2] : ['nad 60 s', 3]; };
 function renderSub(c) {
@@ -827,6 +844,7 @@ function overview(c, inPer) {
       </div>
       <div class="vrow c4">${R.map(r => `<button type="button" class="bc" data-i="${D.clients.indexOf(r.x)}" style="--c:${bcol(r.x)}"><span class="h">${esc(r.x.name)}${r.ch == null ? '<span style="color:#8e94a3">nové</span>' : `<span style="color:${r.ch >= 0 ? 'var(--good)' : 'var(--bad)'}">${r.ch > 0 ? '+' : '−'}${Math.abs(Math.round(r.ch))} %</span>`}</span>
         <span style="display:flex;flex-direction:column;gap:2px"><b>${eurF(r.eu)}</b><span class="v">${fmt(r.views)} zhliadnutí</span></span>${sparkHtml(r, bcol(r.x))}</button>`).join('')}</div>
+      <section class="vc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3>Analýza kanálov</h3><span class="lab" style="font-size:13px">16 kanálov · videá staršie ako 48 h · zoradené podľa zhliadnutí</span></div>${chanTable(REAL, true)}</section>
     </div>`;
     $('ftabs').onclick = e => { const b = e.target.closest('button'); if (b) { st.fb = b.dataset.k; save(); render(); } };
     ov.querySelectorAll('.bc').forEach(b => b.onclick = () => { st.client = +b.dataset.i; st.plat = 'all'; st.vlim = 25; save(); render(); scrollTo({top: 0}); });
@@ -866,7 +884,9 @@ function overview(c, inPer) {
         <div class="wk"><span class="l">Dĺžka videa · medián zhliadnutí</span>${bucketRows(mp.a, lkey) || '<span class="lab">Bez údajov o dĺžke.</span>'}</div>` : '<span class="lab">Žiadne videá v období.</span>'}
       </section>
     </div>
+    <section class="vc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3>Analýza kanálov</h3><button type="button" class="morebtn" id="allan" style="margin:0">Celá analýza</button></div>${chanTable([c], false)}</section>
   </div>`;
+  const aa = $('allan'); if (aa) aa.onclick = () => { st.sub = 'analyza'; save(); render(); scrollTo({top: 0}); };
   const av = $('allv'); if (av) av.onclick = () => { st.sub = 'videa'; save(); render(); scrollTo({top: 0}); };
 }
 // tooltip pre stĺpce
