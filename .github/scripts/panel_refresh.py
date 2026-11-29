@@ -31,6 +31,8 @@ i = src.index('const D = ') + len('const D = ')
 D, n = json.JSONDecoder().raw_decode(src[i:])
 today = dt.date.today().isoformat()
 stat = {}
+STAT_C = {}
+CUR = None
 
 
 def upd(v, **kw):
@@ -42,23 +44,26 @@ def upd(v, **kw):
     if ch:
         v['updated'] = today
     p = v['platform']
+    if kw.get('views') is not None:
+        STAT_C.setdefault((CUR, p), [0, 0])[0] += 1
     stat.setdefault(p, [0, 0])
     stat[p][0] += 1
     stat[p][1] += ch
 
 
 # YouTube – verejné štatistiky podľa ID videa
-yt = [v for c in D['clients'] for v in c['videos'] if v['platform'] == 'youtube']
+yt = [(c['id'], v) for c in D['clients'] for v in c['videos'] if v['platform'] == 'youtube']
 if yt and T.get('yt'):
     tok = call('https://oauth2.googleapis.com/token', data={**{k: T['yt'][k] for k in ('client_id', 'client_secret', 'refresh_token')}, 'grant_type': 'refresh_token'})
     if 'access_token' in tok:
-        ids = sorted({v['video_id'] for v in yt})
+        ids = sorted({v['video_id'] for _, v in yt})
         S = {}
         for k in range(0, len(ids), 50):
             j = call(f'{YT}/videos', {'part': 'statistics', 'id': ','.join(ids[k:k + 50]), 'access_token': tok['access_token']})
             for it in j.get('items', []):
                 S[it['id']] = it.get('statistics', {})
-        for v in yt:
+        for cid, v in yt:
+            CUR = cid
             s = S.get(v['video_id'])
             if s:
                 upd(v, views=int(s.get('viewCount', 0)), likes=int(s.get('likeCount', 0)), comments=int(s.get('commentCount', 0)))
@@ -67,6 +72,7 @@ if yt and T.get('yt'):
 
 for c in D['clients']:
     m = T.get('meta', {}).get(c['id'])
+    CUR = c['id']
     if not m:
         continue
     t = m['pageToken']
@@ -101,6 +107,13 @@ for c in D['clients']:
         upd(v, **kw)
 
 D['views_refreshed'] = dt.datetime.now(TZ).strftime('%Y-%m-%d %H:%M')
+# stav pre pásik v paneli: platformy, ktoré sa podarilo obnoviť
+now = D['views_refreshed']
+for c in D['clients']:
+    for p in ('youtube', 'instagram', 'facebook'):
+        a, ch = STAT_C.get((c['id'], p), (0, 0))
+        if a:
+            D.setdefault('status', {}).setdefault(c['id'], {})[p] = {'n': a, 'ok': True, 'note': 'GitHub obnova', 'at': now}
 blob = json.dumps(D, ensure_ascii=False).replace('</', '<\\/')
 open(P, 'w', encoding='utf-8').write(src[:i] + blob + src[i + n:])
 for p, (a, b) in sorted(stat.items()):
