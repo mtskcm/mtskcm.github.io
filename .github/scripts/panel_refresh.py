@@ -1,6 +1,7 @@
-"""Obnoví zhliadnutia/lajky/komentáre v panel/index.html (YouTube, Instagram, Facebook) – spúšťa GitHub Actions (tlačidlo v paneli).
-Tokeny len zo secretu PANEL_TOKENS (JSON): {"yt": {client_id, client_secret, refresh_token}, "meta": {<klient>: {pageId, pageToken, igUserId}}}.
-TikTok tu nie je (nemá API) – ostáva z posledného zostavenia na Macu."""
+"""Obnoví zhliadnutia/lajky/komentáre v panel/index.html (YouTube, Instagram, Facebook, TikTok) – spúšťa GitHub Actions (tlačidlo v paneli + každé 3 h).
+Tokeny len zo secretu PANEL_TOKENS (JSON): {"yt": {client_id, client_secret, refresh_token}, "meta": {<klient>: {pageId, pageToken, igUserId}},
+"tt": {client_key, client_secret, brands: {<klient>: refresh_token}}}.
+TikTok obnovuje len štatistiky videí, ktoré už v paneli sú (nové videá pridá zostavenie na Macu)."""
 import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
@@ -106,11 +107,50 @@ for c in D['clients']:
             kw.update(views=x.get('blue_reels_play_count'), reach=x.get('post_impressions_unique'))
         upd(v, **kw)
 
+# TikTok – štatistiky existujúcich videí cez /video/query/ (sandbox API)
+TT = 'https://open.tiktokapis.com/v2'
+tt = T.get('tt') or {}
+
+
+def tt_call(url, data, token=None, js=False):
+    h = {'Authorization': 'Bearer ' + token} if token else {}
+    body = json.dumps(data).encode() if js else urllib.parse.urlencode(data).encode()
+    h['Content-Type'] = 'application/json' if js else 'application/x-www-form-urlencoded'
+    for a in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h), timeout=40) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            return {'_error': e.code}
+        except Exception:
+            time.sleep(4 * (a + 1))
+    return {'_error': 0}
+
+
+for c in D['clients']:
+    rt = (tt.get('brands') or {}).get(c['id'])
+    vids = [v for v in c['videos'] if v['platform'] == 'tiktok' and str(v.get('video_id', '')).isdigit()]
+    if not rt or not vids:
+        continue
+    CUR = c['id']
+    tok = tt_call(f'{TT}/oauth/token/', {'client_key': tt['client_key'], 'client_secret': tt['client_secret'], 'grant_type': 'refresh_token', 'refresh_token': rt})
+    if 'access_token' not in tok:
+        print('TikTok', c['id'], ': prihlásenie zlyhalo', tok.get('_error') or tok.get('error'))
+        continue
+    by = {str(v['video_id']): v for v in vids}
+    ids = sorted(by, reverse=True)
+    for k in range(0, len(ids), 20):
+        j = tt_call(f'{TT}/video/query/?fields=id,view_count,like_count,comment_count,share_count', {'filters': {'video_ids': ids[k:k + 20]}}, tok['access_token'], js=True)
+        for x in (j.get('data') or {}).get('videos', []):
+            v = by.get(str(x.get('id')))
+            if v:
+                upd(v, views=x.get('view_count'), likes=x.get('like_count'), comments=x.get('comment_count'), shares=x.get('share_count'))
+
 D['views_refreshed'] = dt.datetime.now(TZ).strftime('%Y-%m-%d %H:%M')
 # stav pre pásik v paneli: platformy, ktoré sa podarilo obnoviť
 now = D['views_refreshed']
 for c in D['clients']:
-    for p in ('youtube', 'instagram', 'facebook'):
+    for p in ('youtube', 'instagram', 'facebook', 'tiktok'):
         a, ch = STAT_C.get((c['id'], p), (0, 0))
         if a:
             D.setdefault('status', {}).setdefault(c['id'], {})[p] = {'n': a, 'ok': True, 'note': 'GitHub obnova', 'at': now}
