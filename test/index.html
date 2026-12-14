@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Test PAS</title>
+<title>Testy na skúšku</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -104,6 +104,15 @@ h1 { font-size: clamp(26px, 6vw, 36px); line-height: 1.15; margin: 0 0 8px; font
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 .hidden { display: none !important; }
+.subjects { display: flex; gap: 6px; background: var(--chip); padding: 5px; border-radius: 16px; margin-bottom: 18px; }
+.subj { flex: 1; border: none; background: transparent; font: inherit; font-weight: 900; font-size: 15px; color: var(--muted); padding: 10px 8px; border-radius: 12px; cursor: pointer; transition: background .15s, color .15s; }
+.subj.on { background: var(--card); color: var(--text); box-shadow: 0 4px 12px rgba(76, 52, 160, .14); }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { border: 2px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.chip.on { border-color: var(--accent); background: var(--chip); color: var(--accent); }
+.chip small { color: var(--muted); font-weight: 700; margin-left: 2px; }
+.tog select { font: inherit; font-weight: 900; border: none; background: transparent; color: var(--accent); cursor: pointer; }
+.src { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--accent); background: var(--card); padding: 3px 9px; border-radius: 999px; }
 @media (max-width: 420px) { .card { padding: 18px; border-radius: 20px; } .stats { gap: 8px; } .stat b { font-size: 19px; } }
 </style>
 </head>
@@ -111,14 +120,16 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
 <canvas id="confetti"></canvas>
 <div class="wrap">
   <header>
-    <div class="brand"><span class="dot">🧩</span> Test PAS</div>
+    <div class="brand"><span class="dot" id="bIcon">🧩</span> <span id="bName">Test PAS</span></div>
     <button class="iconbtn" id="themeBtn" title="Svetlý / tmavý režim" aria-label="Prepnúť režim">🌙</button>
   </header>
 
   <!-- Úvod -->
   <section id="home" class="card">
-    <h1>Sociálne zručnosti <span class="grad">a PAS</span></h1>
-    <p class="muted" style="margin:0">19 otázok · ABA metódy, sociálne skupinky, teória mysle. Vyber si, ako chceš trénovať.</p>
+    <div class="subjects" id="subjects" role="tablist"></div>
+    <h1 id="hTitle"></h1>
+    <p class="muted" style="margin:0" id="hSub"></p>
+    <div class="topics" id="topics"></div>
     <div class="modes">
       <button class="mode" data-mode="practice"><span class="em">🎯</span><b>Precvičovanie</b><span>Hneď vidíš, či je odpoveď správna, aj s vysvetlením.</span></button>
       <button class="mode" data-mode="exam"><span class="em">⏱️</span><b>Ostrý test</b><span>Ako v Moodli: časomiera a výsledok až na konci.</span></button>
@@ -128,6 +139,7 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
     <div class="toggles">
       <label class="tog"><input type="checkbox" id="shQ" checked> Zamiešať otázky</label>
       <label class="tog"><input type="checkbox" id="shA" checked> Zamiešať odpovede</label>
+      <label class="tog">Počet otázok: <select id="cnt"></select></label>
     </div>
     <div class="stats">
       <div class="stat"><b id="stBest">–</b><span>najlepší test</span></div>
@@ -142,7 +154,7 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
     <div class="topbar">
       <button class="iconbtn" id="quitBtn" title="Späť na úvod" aria-label="Späť">✕</button>
       <div class="bar"><i id="prog"></i></div>
-      <span class="pill" id="counter">1/19</span>
+      <span class="pill" id="counter">1</span>
       <span class="pill" id="timer">0:00</span>
     </div>
     <div class="card" id="qcard">
@@ -163,7 +175,7 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
     <div class="topbar">
       <button class="iconbtn" id="quitFlash" title="Späť na úvod" aria-label="Späť">✕</button>
       <div class="bar"><i id="fprog"></i></div>
-      <span class="pill" id="fcounter">1/19</span>
+      <span class="pill" id="fcounter">1</span>
     </div>
     <div class="card flash" id="fcard">
       <div class="inner">
@@ -190,7 +202,7 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
           <circle id="ringArc" cx="90" cy="90" r="78" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="490" style="transition: stroke-dashoffset 1s ease"/>
           <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff5fa8"/></linearGradient></defs>
         </svg>
-        <div class="num"><div><span id="rPct">0</span>%<small id="rPts">0 z 38 bodov</small></div></div>
+        <div class="num"><div><span id="rPct">0</span>%<small id="rPts"></small></div></div>
       </div>
       <h1 id="rTitle" style="font-size:26px">Hotovo!</h1>
       <p class="muted" id="rSub" style="margin:0"></p>
@@ -206,7 +218,7 @@ canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; 
 
 <script>
 // Otázky z testu „Denné štúdium – Priebežné hodnotenie“ (správne odpovede podľa výsledku 38/38). c = index správnej odpovede.
-const Q = [
+const Q1 = [
   { q: 'Doplňte chýbajúci krok v rámci Rámca na učenie sociálnych zručností: Hrať sa, Rozprávať, ____, Použiť, Vysvetliť, Prispôsobiť.',
     a: ['Prijať', 'Rozkrokovať', 'Pochopiť', 'Predviesť'], c: 3,
     why: 'Poradie rámca: Hrať sa → Rozprávať → Predviesť → Použiť → Vysvetliť → Prispôsobiť. Zručnosť treba najprv ukázať (predviesť), až potom ju dieťa skúša.' },
@@ -266,14 +278,292 @@ const Q = [
     why: 'Rovnaká myšlienka ako pri otázke o vplyve PAS: menšia reakcia na sociálne prostredie a ťažšie učenie zo skúseností.' },
 ];
 
-// ---------- úložisko (len pohodlie, stránka funguje aj bez neho) ----------
-const store = {
-  get(k, d) { try { const v = localStorage.getItem('pasTest.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('pasTest.' + k, JSON.stringify(v)); } catch {} },
+// Otázky z prezentácií (Trellová: ABA princípy, Rámec, Metódy; Čorosová, Kačmárová: Diagnostika). t = téma, c = index správnej odpovede.
+const Q2 = [
+  // ---------- ABA princípy ----------
+  { t: 'aba', q: 'Čo je aplikovaná behaviorálna analýza (ABA)?',
+    a: ['Diagnostický test, ktorým sa potvrdzuje PAS', 'Proces systematického aplikovania intervencií vychádzajúcich z princípov teórie učenia s cieľom zvýšiť sociálne významné správanie', 'Voľná hra detí bez zásahu dospelého', 'Súbor pravidiel, ktoré si dieťa musí zapamätať'], c: 1,
+    why: 'ABA = systematické intervencie založené na teórii učenia. Cieľom je zvýšiť sociálne významné správanie.' },
+  { t: 'aba', q: 'Čo znamená „ABC“ v behaviorálnej analýze?',
+    a: ['Antecedent – Správanie – Konzekvencia', 'Aktivita – Bezpečie – Cieľ', 'Analýza – Behaviorálny plán – Kontrola', 'Antecedent – Bariéra – Cieľ'], c: 0,
+    why: 'A = antecedent (čo nastalo pred správaním), B = správanie (pozorovateľné), C = konzekvencia (čo nasledovalo po správaní).' },
+  { t: 'aba', q: 'Antecedent je:',
+    a: ['to, čo nasledovalo po správaní', 'pozorovateľné správanie dieťaťa', 'to, čo nastalo pred správaním', 'odmena za správanie'], c: 2,
+    why: 'Antecedent predchádza správaniu. To, čo nasleduje po správaní, je konzekvencia.' },
+  { t: 'aba', q: 'Kedy podľa ABA nastane zmena v správaní?',
+    a: ['Keď dieťaťu pravidlá dôkladne vysvetlíme', 'Po systematickom manipulovaní s antecedentmi a konzekvenciami správania', 'Keď dieťa dozrie samo od seba', 'Po opakovanom napomínaní'], c: 1,
+    why: 'Správanie sa mení, keď systematicky upravujeme to, čo mu predchádza (antecedenty), a to, čo po ňom nasleduje (konzekvencie).' },
+  { t: 'aba', q: 'Dieťa sa naučilo požičiavať si hračky v škole a my sa zameriame na to, aby si ich vedelo požičať aj doma. Na čo sa zameriavame?',
+    a: ['Na učenie nového správania', 'Na elimináciu problémového správania', 'Na generalizáciu naučeného', 'Na uchovávanie zručností'], c: 2,
+    why: 'Generalizácia = prenesenie zručnosti do iného prostredia, k iným ľuďom, do iného času.' },
+  { t: 'aba', q: 'Dieťa vie požiadať kamaráta o hru. Chceme, aby túto zručnosť nestratilo, ani keď mu kamarát niekedy povie „nie“. O čo ide?',
+    a: ['O uchovávanie si naučených zručností', 'O učenie nového správania', 'O tvarovanie', 'O vyhasínanie'], c: 0,
+    why: 'Uchovávanie = dieťa si udrží zručnosť, ktorú sa už naučilo, aj keď sa mu nie vždy podarí.' },
+  { t: 'aba', q: 'Ktoré dva stavy menia hodnotu posilnenia (súvisia s motiváciou)?',
+    a: ['Trest a vyhasínanie', 'Presýtenie a deprivácia', 'Modelovanie a promptovanie', 'Tvarovanie a reťazenie'], c: 1,
+    why: 'Pri presýtení posila stráca hodnotu. Pri deprivácii (dieťa niečo dlhšie nemalo) jej hodnota rastie.' },
+  { t: 'aba', q: 'Čo hovorí princíp párovania?',
+    a: ['Deti sa učia najlepšie vo dvojiciach', 'Veci, ktoré sa dejú súbežne alebo tesne za sebou, sa navzájom ovplyvňujú a spájajú', 'Za každé správanie treba dať dve odmeny', 'Dieťa má vždy pracovať s rovnakým učiteľom'], c: 1,
+    why: 'Párovanie spája dve veci, ktoré prichádzajú spolu alebo hneď po sebe (napr. pochvala a keksík).' },
+  { t: 'aba', q: 'Pri párovaní pochvaly s obľúbenou maškrtou príde maškrta po pochvale približne o:',
+    a: ['1 sekundu', '10 sekúnd', '1 minútu', 'až na konci hodiny'], c: 0,
+    why: 'Na prezentácii: pochvala → 1 sekunda → keksík. Musí to ísť tesne za sebou, inak sa to nespojí.' },
+  { t: 'aba', q: 'Ako ovplyvní posilnenie pravdepodobnosť, že sa správanie v budúcnosti zopakuje?',
+    a: ['Zníži ju', 'Nezmení ju', 'Zvýši ju', 'Zníži ju na nulu'], c: 2,
+    why: 'Posilnenie zvyšuje pravdepodobnosť správania v budúcnosti. Trest ju znižuje.' },
+  { t: 'aba', q: 'Zuzka získa žetón vždy, keď pozve rovesníka do hry. Za 5 žetónov môže stráviť 10 minút s pani učiteľkou. O čo ide?',
+    a: ['Negatívne posilnenie', 'Pozitívny trest', 'Pozitívne posilnenie', 'Vyhasínanie'], c: 2,
+    why: 'Po správaní pridáme niečo príjemné (žetón, čas s učiteľkou), a preto sa bude správanie opakovať.' },
+  { t: 'aba', q: 'Matejko plače a je agresívny vždy, keď sa majú deti hrať spolu na koberčeku. Pani učiteľka ho pošle do kúta. Ako to označuje prezentácia?',
+    a: ['Pozitívne posilnenie', 'Negatívne posilnenie', 'Vyhasínanie', 'Párovanie'], c: 1,
+    why: 'Podľa prezentácie ide o negatívne posilnenie. Matejko unikne zo spoločnej hry, ktorá mu je nepríjemná, takže sa mu plač a agresivita „oplatia“.' },
+  { t: 'aba', q: 'Spolužiaci Radkovi zaspievali, objali ho a dali mu darček. Odvtedy sa Radko vyhýba skupinovým aktivitám. O čo ide?',
+    a: ['Pozitívne posilnenie', 'Negatívne posilnenie', 'Pozitívny trest', 'Párovanie'], c: 2,
+    why: 'Niečo sa pridalo (pre Radka nepríjemná pozornosť) a správanie (účasť v skupine) sa znížilo. To je pozitívny trest.' },
+  { t: 'aba', q: 'Ktorý rozvrh posilňovania je odolný voči vyhasínaniu (správanie zosilnie a opakuje sa viac)?',
+    a: ['Kontinuálne posilňovanie', 'Náhodné (občasné) posilňovanie', 'Žiadne posilňovanie', 'Posilňovanie trestom'], c: 1,
+    why: 'Náhodné posilňovanie robí správanie odolným. Preto pozor na občasné posilnenie problémového správania.' },
+  { t: 'aba', q: 'Aký typ posilňovania sa odporúča, kým dieťa nenájde prirodzenejšie posilnenie v samotnom správaní?',
+    a: ['Kontinuálne', 'Náhodné', 'Žiadne', 'Iba na konci týždňa'], c: 0,
+    why: 'Odporúča sa kontinuálne posilňovanie (napr. žetón pri každom pozvaní do hry), kým dieťa nezačne hru s rovesníkmi baviť sama osebe.' },
+  { t: 'aba', q: 'Čo je prompt?',
+    a: ['Trest za nesprávnu odpoveď', 'Extra nápoveda, ktorá pomôže dieťaťu odpovedať správne', 'Odmena po správnej odpovedi', 'Zápis o správaní dieťaťa'], c: 1,
+    why: 'Prompt = nápoveda navyše. Používa sa pri učení nových zručností a postupne sa odstraňuje.' },
+  { t: 'aba', q: 'Ktorý z nasledujúcich nepatrí medzi typy promptov uvedené v prezentácii?',
+    a: ['Fyzický', 'Gesto', 'Prompt pozíciou', 'Prompt odmenou', 'Modelový'], c: 3,
+    why: 'Typy promptov: fyzický, gesto, vizuálny, modelový, verbálny a prompt pozíciou. „Prompt odmenou“ medzi ne nepatrí.' },
+  { t: 'aba', q: 'Prompty sa používajú pri učení nových zručností. Ako sa takéto učenie nazýva?',
+    a: ['Učenie pokusom a omylom', 'Bezchybné učenie', 'Náhodné učenie', 'Pasívne učenie'], c: 1,
+    why: 'Pomôžeme dieťaťu, aby odpovedalo správne hneď (bezchybné učenie), a pomoc postupne uberáme.' },
+  { t: 'aba', q: 'Chceme, aby dieťa s PAS prišlo k rovesníkovi a povedalo „ahoj“. Odvedieme ho k rovesníkovi a povieme „povedz ahoj“. Aké prompty sme použili?',
+    a: ['Vizuálny a gesto', 'Fyzický a verbálny', 'Modelový a pozíciou', 'Žiadne, je to posilnenie'], c: 1,
+    why: 'Odvedenie k rovesníkovi je fyzický prompt, veta „povedz ahoj“ je verbálny prompt.' },
+  { t: 'aba', q: 'Pri učení očného kontaktu najprv posilníme otočenie sa k učiteľovi, potom pohľad na jeho tvár a nakoniec pohľad do očí. Akú metódu používame?',
+    a: ['Reťazenie', 'Tvarovanie', 'Kontrolu stimulom', 'Vyhasínanie'], c: 1,
+    why: 'Tvarovanie (shaping) = posilňujeme malé kroky, ktoré sa postupne približujú k želanému správaniu.' },
+  { t: 'aba', q: 'Reťazenie (chaining) znamená:',
+    a: ['posilňovanie malých krokov, ktoré sa približujú k cieľu', 'rozdelenie komplexného správania na kroky (analýza zručnosti), pričom každý krok sa učí do zvládnutia', 'spájanie pochvaly s maškrtou', 'učenie zručnosti v inom prostredí'], c: 1,
+    why: 'Reťazenie sa používa pri zložitejšom správaní. Rozdelí sa na kroky a dieťa sa ich učí jeden po druhom.' },
+  { t: 'aba', q: 'Aké druhy reťazenia poznáme?',
+    a: ['Predné, zadné a totálne', 'Krátke, stredné a dlhé', 'Fyzické a verbálne', 'Pozitívne a negatívne'], c: 0,
+    why: 'Rozlišujeme predné, zadné a totálne reťazenie.' },
+  { t: 'aba', q: 'Ako sa anglicky nazýva analýza zručnosti?',
+    a: ['Shaping', 'Chaining', 'Task analysis', 'Pairing'], c: 2,
+    why: 'Analýza zručnosti = task analysis. Shaping = tvarovanie, chaining = reťazenie, pairing = párovanie.' },
+  { t: 'aba', q: 'Analýza zručnosti „Pozývanie priateľa do hry“: čo urobí dieťa, ak kamarát povie „nie“?',
+    a: ['Začne plakať, aby si to kamarát rozmyslel', 'Spýta sa iného kamaráta, alebo sa chvíľu hrá samo', 'Povie to pani učiteľke', 'Pýta sa toho istého kamaráta, kým nepovie „áno“'], c: 1,
+    why: 'Posledný krok analýzy: ak kamarát povie „nie“, spýtam sa iného kamaráta, alebo sa chvíľu hrám sám.' },
+  { t: 'aba', q: 'Učíme deti rozlíšiť, kedy dať „high five“ a kedy si potriasť rukou. Ktorý princíp ABA to je?',
+    a: ['Kontrola stimulom', 'Párovanie', 'Vyhasínanie', 'Tvarovanie'], c: 0,
+    why: 'Kontrola stimulom = určitý podnet vyvoláva určité správanie. Dieťa sa učí podnet rozpoznať a správne naň reagovať.' },
+  { t: 'aba', q: 'Dieťa sa hlásilo a učiteľ ho stále vyvolával. Neskôr ho prestal vyvolávať a dieťa sa prestalo hlásiť. O čo ide?',
+    a: ['O trest', 'O vyhasínanie (extinkciu)', 'O negatívne posilnenie', 'O generalizáciu'], c: 1,
+    why: 'Vyhasínanie = správanie, ktoré sa predtým posilňovalo, sa už neposilňuje, a preto zanikne.' },
+  { t: 'aba', q: 'Trest je procedúra, pri ktorej:',
+    a: ['sa po správaní pridá alebo odoberie stimul, čo vedie k zníženiu správania v budúcnosti', 'správanie prestaneme posilňovať', 'sa dieťaťu vysvetlí, prečo je správanie zlé', 'sa správanie zvýši'], c: 0,
+    why: 'Trest správanie znižuje. Pozitívny trest niečo pridá (napr. pokarhanie), negatívny niečo odoberie.' },
+  { t: 'aba', q: 'Dieťa trhá iným deťom hračky z rúk. Učiteľ zistí funkciu správania (získať niečo) a učí ho pýtať si hračku. Ktorý prístup to je?',
+    a: ['Vyhasínanie', 'Pozitívna behaviorálna podpora (PBS)', 'Videomodeling', 'Tvarovanie'], c: 1,
+    why: 'PBS = problémové správanie sa nahradí vhodným, sociálne prijateľným správaním s rovnakou funkciou.' },
+
+  // ---------- Rámec pre učenie sociálnych zručností ----------
+  { t: 'ramec', q: 'Kto popisuje rámec pre učenie sociálnych zručností?',
+    a: ['Carol Gray (2010)', 'Ashcroft et al. (2013)', 'Skinner (1953)', 'Baron-Cohen (1985)'], c: 1,
+    why: 'Rámec popisujú Ashcroft et al. (2013).' },
+  { t: 'ramec', q: 'Z koľkých krokov sa skladá rámec pre učenie sociálnych zručností (pre stredne pokročilých a pokročilých žiakov)?',
+    a: ['4', '5', '6', '8'], c: 2,
+    why: '6 krokov: Hrať, Rozprávať, Predviesť, Použiť, Vysvetliť, Prispôsobiť.' },
+  { t: 'ramec', q: 'Aké je správne poradie krokov rámca?',
+    a: ['Rozprávať → Hrať → Použiť → Predviesť → Prispôsobiť → Vysvetliť', 'Hrať → Rozprávať → Predviesť → Použiť → Vysvetliť → Prispôsobiť', 'Hrať → Predviesť → Rozprávať → Vysvetliť → Použiť → Prispôsobiť', 'Vysvetliť → Predviesť → Hrať → Použiť → Rozprávať → Prispôsobiť'], c: 1,
+    why: 'Hrať → Rozprávať → Predviesť → Použiť → Vysvetliť → Prispôsobiť.' },
+  { t: 'ramec', q: 'Z koľkých krokov sa skladá rámec pre ranných žiakov?',
+    a: ['3', '4', '5', '6'], c: 1,
+    why: 'Pre ranných žiakov sú 4 kroky: Hrať, Predviesť, Použiť, Prispôsobiť.' },
+  { t: 'ramec', q: 'Ktoré kroky sa pri ranných žiakoch vynechávajú a prečo?',
+    a: ['Hrať a Použiť, lebo deti sa ešte nevedia hrať', 'Rozprávať a Vysvetliť, lebo sú na ne potrebné pokročilejšie jazykové zručnosti', 'Predviesť a Prispôsobiť, lebo sú motoricky príliš náročné', 'Žiadne, ranní žiaci prechádzajú všetkými 6 krokmi'], c: 1,
+    why: 'Kroky „Rozprávať“ a „Vysvetliť“ vyžadujú pokročilejšie jazykové zručnosti.' },
+  { t: 'ramec', q: 'Čo sa učí ranný žiak?',
+    a: ['Začínať a končiť konverzácie na rôzne témy', 'Imitáciu, pýtanie si vecí a nasledovanie 1-krokových inštrukcií', 'Abstraktné pojmy a porozumenie názorom iných', 'Vytvárať si dlhodobé priateľstvá'], c: 1,
+    why: 'Ranný žiak má málo sociálnych zručností. Učí sa imitáciu, pýtanie si vecí, 1-krokové inštrukcie, čakanie na rad a delenie sa o hračky.' },
+  { t: 'ramec', q: 'Ktorý opis patrí stredne pokročilému žiakovi?',
+    a: ['Má málo sociálnych zručností a potrebuje intenzívne učenie', 'Má základné zručnosti, učí sa pozorovaním iných, ale má problémy s abstraktnými pojmami a porozumením názorom iných', 'Má naučené zručnosti, ale problém s vytváraním vzťahov a prispôsobením sa novým situáciám', 'Nepotrebuje žiadnu pomoc'], c: 1,
+    why: 'Stredne pokročilý žiak má základy (pýtanie si vecí, inštrukcie, čakanie, delenie sa), ale stále potrebuje pomoc. Ťažkosti mu robia abstraktné pojmy a názory iných.' },
+  { t: 'ramec', q: 'Pokročilý žiak má naučené sociálne zručnosti, ale má problém s:',
+    a: ['imitáciou a 1-krokovými inštrukciami', 'pýtaním si vecí', 'vytváraním vzťahov s inými a prispôsobovaním sa novým situáciám', 'čakaním na rad'], c: 2,
+    why: 'Pokročilý žiak sa učí iniciovať interakcie, začínať a končiť konverzácie a rozprávať o rôznych témach.' },
+  { t: 'ramec', q: 'Ktorá z možností nepatrí medzi prerekvizity rámca?',
+    a: ['Sústredenosť', 'Čakanie', 'Čítanie a písanie', 'Nasledovanie inštrukcií', 'Striedanie sa pri aktivitách'], c: 2,
+    why: 'Prerekvizity: sústredenosť, čakanie, nasledovanie inštrukcií, rozprávanie, striedanie sa pri aktivitách.' },
+  { t: 'ramec', q: 'Krok 1 „Hrať“: okolo čoho by mala byť hra vytvorená?',
+    a: ['Okolo záujmu žiaka (zvieratá, superhrdinovia…)', 'Okolo pravidiel triedy', 'Okolo toho, čo baví učiteľa', 'Okolo súťaže, kto vyhrá'], c: 0,
+    why: 'Hra má byť zábavná, prirodzene sociálna a postavená na záujme žiaka, lebo to zvyšuje motiváciu.' },
+  { t: 'ramec', q: 'Čo robí žiak v kroku 2 „Rozprávať“?',
+    a: ['Predvedie zručnosť v role-play', 'Pomenuje zručnosť a povie hypotetické situácie, kedy ju vie použiť', 'Použije zručnosť doma', 'Vysvetlí, prečo je zručnosť dôležitá'], c: 1,
+    why: 'V kroku 2 žiak vie zručnosť pomenovať a vie, kedy ju použiť. Učiteľ môže použiť intenzívne učenie, diskriminačný tréning alebo vizuálnu podporu.' },
+  { t: 'ramec', q: 'Ako žiak v kroku 3 „Predviesť“ zručnosť najčastejšie predvádza?',
+    a: ['V role-play s učiteľom', 'Doma s rodičmi', 'V písomnom teste', 'Pri pozeraní videa'], c: 0,
+    why: 'Krok „Predviesť“ = role-play a behaviorálne skúšky vo vytvorenej situácii, s viacerými príležitosťami skúsiť si to.' },
+  { t: 'ramec', q: 'Ktoré metódy sa uvádzajú pri kroku 4 „Použiť“ (v prirodzenom prostredí)?',
+    a: ['Sociálne príbehy a checklisty', 'NET: inštrukcia založená na aktivite, náhodné učenie, tréning pivotálnych odpovedí', 'Tvarovanie a reťazenie', 'Trest a vyhasínanie'], c: 1,
+    why: 'Krok 4 sa odohráva v prirodzenom prostredí. Používajú sa metódy NET: inštrukcia založená na aktivite, náhodné učenie, tréning pivotálnych odpovedí.' },
+  { t: 'ramec', q: 'Prečo je dôležitý krok 5 „Vysvetliť“?',
+    a: ['Žiak sa naučí zručnosť naspamäť', 'Ak žiak vie, prečo zručnosť používa, je pravdepodobnejšie, že ju v interakcii aj použije', 'Učiteľ zistí, či žiak vie čítať', 'Je to len formálny krok bez významu'], c: 1,
+    why: 'Keď žiak pozná to „prečo“, použije zručnosť v sociálnej interakcii s väčšou pravdepodobnosťou.' },
+  { t: 'ramec', q: 'Čo učí žiaka krok 6 „Prispôsobiť“?',
+    a: ['Striktne dodržiavať pravidlá', 'Flexibilne zmýšľať, riešiť problémy a poznať alternatívne zručnosti', 'Hrať sa sám', 'Pomenovať zručnosť'], c: 1,
+    why: 'Striktné nasledovanie pravidiel môže žiaka vylučovať zo skupiny, preto sa učí byť flexibilný a tolerantný.' },
+
+  // ---------- Metódy pri rozvoji sociálnych zručností ----------
+  { t: 'met', q: 'Do akých troch skupín sa delia stratégie a metódy rozvoja sociálnych zručností?',
+    a: ['Vkladané do rutín a aktivít, riadené dospelým, s manipuláciou prostredia', 'Verbálne, neverbálne, písomné', 'Individuálne, skupinové, rodinné', 'Trestajúce, odmeňujúce, neutrálne'], c: 0,
+    why: '1) vkladané do rutín a aktivít (prirodzené učenie), 2) riadené dospelým, 3) s manipuláciou prostredia.' },
+  { t: 'met', q: 'Čo zahŕňajú metódy riadené dospelým?',
+    a: ['Iniciáciu a zdieľanú pozornosť počas hry', 'Intenzívne učenie a opakované praktizovanie časti zložitejšej zručnosti', 'Úpravu prostredia, aby bolo predvídateľné', 'Voľnú hru bez pravidiel'], c: 1,
+    why: 'Metódy riadené dospelým = intenzívne učenie a opakovaný nácvik časti zložitejšej zručnosti.' },
+  { t: 'met', q: 'Na čo sú zamerané metódy s manipuláciou prostredia?',
+    a: ['Na predvídateľnosť a jasné očakávania', 'Na trestanie nevhodného správania', 'Na súťaživosť', 'Na rýchlosť učenia'], c: 0,
+    why: 'Úprava prostredia dáva dieťaťu predvídateľnosť a jasné očakávania.' },
+  { t: 'met', q: 'Pri hre s vláčikom vyložíme všetky veci okrem vláčika, aby si ho dieťa vypýtalo. Ktorá metóda to je?',
+    a: ['Učenie v rámci aktivít (ABI)', 'Videomodeling', 'Sociálny príbeh', '5-bodová stupnica'], c: 0,
+    why: 'Activity-based instruction = systematické učenie počas motivujúcich aktivít. Dospelý vytvorí situáciu, v ktorej si dieťa musí niečo vypýtať.' },
+  { t: 'met', q: 'Čo je prvým krokom pri ABI (učení v rámci aktivít)?',
+    a: ['Vybrať aktivitu', 'Určiť cieľové správanie pre každé dieťa', 'Posilniť správanie', 'Vytvoriť príležitosti na generalizáciu'], c: 1,
+    why: 'Kroky ABI: 1. cieľové správanie, 2. výber aktivity, 3. posilnenie prirodzenými následkami, 4. generalizácia.' },
+  { t: 'met', q: 'Ako sa pri ABI posilňuje žiaduce správanie?',
+    a: ['Sladkosťami a hračkami za každú odpoveď', 'Prirodzenými následkami (sociálna pochvala, pozitívne komentovanie)', 'Žetónmi, ktoré sa menia za peniaze', 'Neposilňuje sa'], c: 1,
+    why: 'Pri ABI sa posilňuje prirodzene: pochvalou, pozitívnym komentovaním, prirodzeným následkom.' },
+  { t: 'met', q: 'Žiak má obľúbenú knihu. Vyložíte ju na poličku a keď o ňu prejaví záujem, promptujete komunikáciu. Ktorá metóda to je?',
+    a: ['Spoločná rutina (JARs)', 'Náhodné učenie (incidental teaching)', 'Nácvik správania', 'Rozvrh aktivity'], c: 1,
+    why: 'Náhodné učenie prebieha v aktivite, ktorú si vyberie žiak, a jeho cieľom je podporiť komunikáciu.' },
+  { t: 'met', q: 'Prerušiť aktivitu, neposkytnúť potrebné materiály, tváriť sa, že neviete pokračovať. Ktorej metóde to patrí?',
+    a: ['Spoločná rutina (joint action routines, JARs)', 'Sociálne príbehy', 'Videomodeling', 'Pozitívna behaviorálna podpora'], c: 0,
+    why: 'Spoločná rutina vytvára prostredie, ktoré podporuje interakciu medzi deťmi.' },
+  { t: 'met', q: 'Rovesník podrží hračku, aby si ju dieťa s PAS vypýtalo. Akú rolu má rovesník?',
+    a: ['Je kamarát „buddy“ počas obeda', 'Vytvára príležitosť na učenie', 'Je terapeut', 'Je pozorovateľ, ktorý nezasahuje'], c: 1,
+    why: 'Pri rovesníckych intervenciách rovesník modeluje správanie, facilituje interakciu, vytvára príležitosti na učenie alebo je kamarát „buddy“.' },
+  { t: 'met', q: 'Aký je posledný krok postupu pri rovesníckych intervenciách (rovesníci ako dobrovoľníci)?',
+    a: ['Určiť aktivitu', 'Vybrať cieľové správanie', 'Vybrať rovesníka, ktorý má záujem pomôcť', 'Zaškoliť rovesníka'], c: 3,
+    why: 'Postup: 1. aktivita, 2. cieľové správanie, 3. výber rovesníka, 4. zaškolenie rovesníka.' },
+  { t: 'met', q: 'Čo zahŕňa nácvik správania (behavioral rehearsals)?',
+    a: ['Role-play, predvedenie, inštrukciu, promptovanie a spätnú väzbu', 'Iba písomné úlohy', 'Pozeranie rozprávok', 'Trest za chybu'], c: 0,
+    why: 'Nácvik = opakované príležitosti správanie predviesť, kým ho dieťa nezvládne. Môže zahŕňať aj video nahrávku role-play so spätnou väzbou.' },
+  { t: 'met', q: 'Čo je rozvrh aktivity (activity schedule)?',
+    a: ['Rozvrh hodín v škole', 'Vizuálna podpora (obrázky, symboly, slová), ktorá ukazuje postupnosť krokov činnosti', 'Zoznam trestov', 'Plán učiteľa na celý rok'], c: 1,
+    why: 'Rozvrh aktivity zvyšuje samostatnosť a ukazuje dieťaťu, čo má robiť a aká je na konci odmena.' },
+  { t: 'met', q: 'Ako sa pri rozvrhu aktivity používa promptovanie?',
+    a: ['Od najväčšej pomoci k najmenšej, hlavne verbálne', 'Od najmenšej pomoci k najväčšej, bez verbálneho promptu', 'Iba verbálne prompty', 'Prompty sa nepoužívajú'], c: 1,
+    why: 'Pri rozvrhu aktivity sa promptuje od najmenšej pomoci k najväčšej, a to bez verbálneho promptu.' },
+  { t: 'met', q: 'Na čo slúži 5-bodová stupnica (Incredible 5-point scale)?',
+    a: ['Na známkovanie žiakov', 'Pomáha deťom zvládať emócie a správanie', 'Meria IQ dieťaťa', 'Hodnotí motoriku'], c: 1,
+    why: 'Deti sa učia opísať svoje správanie a emócie a nájsť techniky, ako sa po stupnici posunúť hore alebo dole. Dá sa použiť spolu so sociálnym príbehom.' },
+  { t: 'met', q: 'Čo znamená stupeň 1 na 5-bodovej stupnici „Vhodný smiech pri vtipe“?',
+    a: ['Smejem sa tak hlasno, že ma počuť vo vedľajšej miestnosti', 'Smejem sa rovnako silno a v rovnakom čase ako ostatní', 'Som príliš blízko pri iných a smejem sa veľmi hlasno', 'Smejem sa o niečo silnejšie ako ostatní'], c: 1,
+    why: '1 = primerane, rovnako ako ostatní. 5 = najmenej primerane: príliš blízko, veľmi hlasno a dlho.' },
+  { t: 'met', q: 'Kto je autorkou sociálnych príbehov (Social Stories™)?',
+    a: ['Carol Gray', 'Maria Montessori', 'Ivana Trellová', 'Temple Grandin'], c: 0,
+    why: 'Social Stories™ vytvorila Carol Gray.' },
+  { t: 'met', q: 'Ako sa píšu sociálne príbehy?',
+    a: ['V tretej osobe, bez obrázkov', 'V prvej osobe, s množstvom obrázkov, s opisom problému aj riešenia', 'Ako zoznam zákazov', 'Iba ako komiks bez textu'], c: 1,
+    why: 'Sociálny príbeh: analýza situácie, prvá osoba, veľa obrázkov, problém aj riešenie a informácie o očakávanom správaní.' },
+  { t: 'met', q: 'Kto môže modelovať správanie vo videomodelingu?',
+    a: ['Iba dospelý herec', 'Rovesník alebo samotné dieťa (self-modeling)', 'Iba kreslená postavička', 'Iba učiteľ'], c: 1,
+    why: 'Vo videu modeluje správanie rovesník, alebo dieťa samo (self-modeling).' },
+  { t: 'met', q: 'Ako často sa odporúča pozerať video pri videomodelingu?',
+    a: ['Raz za mesiac', 'Niekoľkokrát do týždňa', 'Iba raz', 'Každú hodinu'], c: 1,
+    why: 'Niekoľkokrát do týždňa. Pomôcť môže aj rozhovor o videu.' },
+  { t: 'met', q: 'Čo nepatrí medzi formy vizuálnej podpory uvedené v prezentácii?',
+    a: ['Nápovedné kartičky', 'Checklisty', 'Grafické organizátory', 'Žetónový systém', 'Zobrazenie následkov'], c: 3,
+    why: 'Vizuálna podpora: nápovedné kartičky, checklisty, grafické organizátory a zobrazenie následkov.' },
+  { t: 'met', q: 'Na akú vzdialenosť má dieťa stáť pri pozdrave kamaráta podľa nápovednej kartičky?',
+    a: ['Čo najbližšie', 'Na vzdialenosť ruky', 'Na druhom konci miestnosti', 'Na tom nezáleží'], c: 1,
+    why: 'Áno: prísť ku kamarátovi, stáť na vzdialenosť ruky, povedať „ahoj“. Nie: stáť príliš blízko, posmievať sa.' },
+  { t: 'met', q: '„Opýtam sa pekne → kamaráti ma pozvú do hry. Vezmem loptu bez opýtania → nahnevajú sa.“ Ktorá vizuálna podpora to je?',
+    a: ['Checklist', 'Zobrazenie následkov', 'Rozvrh aktivity', '5-bodová stupnica'], c: 1,
+    why: 'Zobrazenie následkov ukazuje, k čomu vedie vhodné a k čomu nevhodné správanie.' },
+  { t: 'met', q: 'Zoznam „zazvoniť, povedať dobrý deň, zablahoželať, …, povedať ďakujem“ k narodeninovej oslave je príklad:',
+    a: ['checklistu', 'grafického organizátora', 'sociálneho príbehu', 'videomodelingu'], c: 0,
+    why: 'Checklist = zoznam krokov, ktoré si dieťa postupne odškrtáva.' },
+
+  // ---------- Špeciálnopedagogická diagnostika v ranom a predškolskom veku ----------
+  { t: 'diag', q: 'Čo je špeciálnopedagogická diagnostika?',
+    a: ['Proces poznávania a hodnotenia vývinu dieťaťa', 'Liečba porúch vývinu', 'Jednorazový test inteligencie', 'Známkovanie dieťaťa v škole'], c: 0,
+    why: 'Diagnostika je proces poznávania a hodnotenia vývinu dieťaťa: jeho schopností, zručností a potrieb.' },
+  { t: 'diag', q: 'Čo diagnostika sleduje?',
+    a: ['Iba nedostatky dieťaťa', 'Silné stránky dieťaťa aj oblasti, v ktorých potrebuje podporu', 'Iba známky', 'Iba správanie rodičov'], c: 1,
+    why: 'Sleduje silné stránky aj oblasti, v ktorých dieťa potrebuje podporu.' },
+  { t: 'diag', q: 'Čo je dôležitou súčasťou diagnostiky?',
+    a: ['Pozorovanie dieťaťa', 'Porovnávanie s najlepším dieťaťom v triede', 'Trestanie chýb', 'Testovanie iba v laboratóriu'], c: 0,
+    why: 'Dôležitou súčasťou diagnostiky je pozorovanie dieťaťa.' },
+  { t: 'diag', q: 'Čo sa v ranom veku sleduje najmä?',
+    a: ['Školský prospech', 'Celkový psychomotorický vývin', 'Čítanie a písanie', 'Grafomotorika'], c: 1,
+    why: 'V ranom veku (prvé roky života) sa sleduje celkový psychomotorický vývin.' },
+  { t: 'diag', q: 'Čo je cieľom diagnostiky v ranom veku?',
+    a: ['Pripraviť dieťa na prijímacie skúšky', 'Včas zachytiť prípadné odchýlky vo vývine', 'Určiť, aké povolanie bude dieťa mať', 'Zistiť IQ'], c: 1,
+    why: 'Cieľom je včas zachytiť prípadné odchýlky vo vývine.' },
+  { t: 'diag', q: 'Ktorá oblasť nie je v zozname oblastí hodnotených v ranom veku (podľa prezentácie)?',
+    a: ['Motorika', 'Reč a komunikácia', 'Sebaobsluha', 'Grafomotorika', 'Sociálne a emocionálne správanie'], c: 3,
+    why: 'Raný vek: motorika, reč a komunikácia, kognitívny vývin, sociálne a emocionálne správanie, sebaobsluha. Grafomotorika patrí až do predškolského veku.' },
+  { t: 'diag', q: 'Kde sa diagnostika v predškolskom veku uskutočňuje najčastejšie?',
+    a: ['V nemocnici', 'V materskej škole', 'Na základnej škole', 'Iba doma'], c: 1,
+    why: 'Najmä v materskej škole: učiteľ pozoruje dieťa počas hier, činností a bežných situácií.' },
+  { t: 'diag', q: 'Ako učiteľ v materskej škole dieťa diagnostikuje?',
+    a: ['Pozoruje ho počas hier, činností a bežných situácií', 'Dáva mu písomné testy', 'Pýta sa len rodičov', 'Hodnotí len kresby'], c: 0,
+    why: 'Učiteľ pozoruje dieťa v prirodzených situáciách: pri hre, činnostiach a cez bežný deň.' },
+  { t: 'diag', q: 'Čo sa sleduje v predškolskom veku?',
+    a: ['Reč, pozornosť a pamäť, myslenie, zrakové a sluchové vnímanie, motorika a grafomotorika, sociálne správanie, samostatnosť', 'Iba reč a motorika', 'Iba sociálne správanie', 'Matematika a cudzie jazyky'], c: 0,
+    why: 'Predškolský vek: reč, pozornosť a pamäť, myslenie, zrakové a sluchové vnímanie, motorika a grafomotorika, sociálne správanie, samostatnosť.' },
+  { t: 'diag', q: 'Aký je hlavný cieľ diagnostiky?',
+    a: ['Získať čo najpresnejší obraz o vývine dieťaťa', 'Zaradiť dieťa do špeciálnej školy', 'Porovnať deti a určiť poradie', 'Zistiť chyby rodičov'], c: 0,
+    why: 'Hlavný cieľ: získať čo najpresnejší obraz o vývine dieťaťa.' },
+  { t: 'diag', q: 'Ktoré z nasledujúcich nie je cieľom diagnostiky podľa prezentácie?',
+    a: ['Zistiť aktuálnu úroveň vývinu', 'Identifikovať silné stránky', 'Plánovať vhodnú podporu a rozvoj', 'Určiť poradie detí v triede', 'Sledovať pokrok dieťaťa'], c: 3,
+    why: 'Ciele: zistiť aktuálnu úroveň, odhaliť ťažkosti, identifikovať silné stránky, určiť potreby, plánovať podporu, sledovať pokrok. Poradie detí medzi ne nepatrí.' },
+  { t: 'diag', q: 'Ktoré z nasledujúcich nepatrí medzi diagnostické metódy uvedené v prezentácii?',
+    a: ['Pozorovanie', 'Rozhovor', 'Analýza produktov a činností dieťaťa', 'Hromadné písomné skúšanie triedy', 'Spolupráca s rodičmi a odborníkmi'], c: 3,
+    why: 'Metódy: pozorovanie, rozhovor, analýza produktov a činností, hry a didaktické úlohy, dotazníky, testy a diagnostické škály, spolupráca s rodičmi a odborníkmi.' },
+  { t: 'diag', q: 'Učiteľka si prezerá kresby a výrobky dieťaťa, aby zistila úroveň jeho grafomotoriky. Ktorú diagnostickú metódu používa?',
+    a: ['Rozhovor', 'Dotazník', 'Analýzu produktov a činností dieťaťa', 'Spoluprácu s odborníkmi'], c: 2,
+    why: 'Kresby a výrobky sú produkty dieťaťa, takže ide o analýzu produktov a činností.' },
+];
+
+// ---------- predmety ----------
+// Pri prezentáciách nemá poradie možností žiadny význam, tak ho raz natrvalo premiešame (aby správna nebola stále „B“, ani keď je miešanie vypnuté).
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+Q2.forEach((q, i) => {
+  const r = mulberry32(i * 7919 + 13), order = q.a.map((_, k) => k);
+  for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+  const a = order.map(k => q.a[k]);
+  q.c = order.indexOf(q.c); q.a = a;
+});
+
+const SUBJECTS = {
+  pas: { tab: '🧩 Test PAS', icon: '🧩', brand: 'Test PAS', title: 'Sociálne zručnosti <span class="grad">a PAS</span>',
+    sub: n => `${n} otázok z Moodle testu · ABA metódy, sociálne skupinky, teória mysle.`, prefix: 'pasTest.', pts: 2, defCount: 0, Q: Q1 },
+  prez: { tab: '📚 Prezentácie', icon: '📚', brand: 'Prezentácie', title: 'ABA, metódy <span class="grad">a diagnostika</span>',
+    sub: n => `${n} otázok na krúžkovanie zo 4 prezentácií: ABA, Rámec, Metódy, Diagnostika.`, prefix: 'pasTest.prez.', pts: 1, defCount: 20, Q: Q2,
+    topics: { aba: 'ABA princípy', ramec: 'Rámec', met: 'Metódy', diag: 'Diagnostika' } },
 };
+
+// ---------- úložisko (len pohodlie, stránka funguje aj bez neho) ----------
+const raw = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let SUBID = 'pas', SUB = SUBJECTS.pas, Q = SUB.Q;
+const store = { get: (k, d) => raw.get(SUB.prefix + k, d), set: (k, v) => raw.set(SUB.prefix + k, v) };
 const $ = id => document.getElementById(id);
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const LETTERS = 'ABCDE';
+const plural = (n, one, few, many) => n === 1 ? one : n >= 2 && n <= 4 ? few : many;
+
+function setSubject(id) {
+  SUBID = SUBJECTS[id] ? id : 'pas'; SUB = SUBJECTS[SUBID]; Q = SUB.Q;
+  raw.set('pasTest.subject', SUBID);
+  try { history.replaceState(null, '', '#' + SUBID); } catch {}
+  document.title = SUB.brand + ' · test';
+  $('bIcon').textContent = SUB.icon; $('bName').textContent = SUB.brand;
+  refreshHome();
+}
 
 // ---------- téma ----------
 function applyTheme(t) {
@@ -281,26 +571,69 @@ function applyTheme(t) {
   const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   $('themeBtn').textContent = dark ? '☀️' : '🌙';
 }
-applyTheme(store.get('theme', null));
+applyTheme(raw.get('pasTest.theme', null));
 $('themeBtn').onclick = () => {
   const cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const next = cur === 'dark' ? 'light' : 'dark';
-  store.set('theme', next); applyTheme(next);
+  raw.set('pasTest.theme', next); applyTheme(next);
 };
 
 // ---------- obrazovky ----------
 function show(id) { ['home', 'quiz', 'flash', 'result'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo({top: 0, behavior: 'smooth'}); }
 
+function pool() {
+  const t = store.get('topic', 'all');
+  return Q.map((_, i) => i).filter(i => !SUB.topics || t === 'all' || Q[i].t === t);
+}
+
 function refreshHome() {
-  const wrong = store.get('wrong', []);
+  // prepínač predmetov
+  const tabs = $('subjects');
+  tabs.innerHTML = '';
+  Object.entries(SUBJECTS).forEach(([id, s]) => {
+    const b = document.createElement('button');
+    b.className = 'subj' + (id === SUBID ? ' on' : '');
+    b.textContent = s.tab; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === SUBID);
+    b.onclick = () => setSubject(id);
+    tabs.appendChild(b);
+  });
+  $('hTitle').innerHTML = SUB.title;
+  $('hSub').textContent = SUB.sub(Q.length) + ' Vyber si, ako chceš trénovať.';
+  // témy
+  const tp = $('topics');
+  tp.innerHTML = '';
+  tp.classList.toggle('hidden', !SUB.topics);
+  if (SUB.topics) {
+    const cur = store.get('topic', 'all');
+    [['all', 'Všetko', Q.length], ...Object.entries(SUB.topics).map(([k, v]) => [k, v, Q.filter(q => q.t === k).length])].forEach(([k, v, n]) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (k === cur ? ' on' : '');
+      b.innerHTML = '<span></span> <small></small>';
+      b.firstChild.textContent = v; b.lastChild.textContent = n;
+      b.onclick = () => { store.set('topic', k); refreshHome(); };
+      tp.appendChild(b);
+    });
+  }
+  // počet otázok
+  const n = pool().length, sel = $('cnt'), want = store.get('count', SUB.defCount);
+  sel.innerHTML = '';
+  [10, 20, 30].filter(x => x < n).concat([0]).forEach(x => {
+    const o = document.createElement('option');
+    o.value = x; o.textContent = x ? x : `všetky (${n})`;
+    sel.appendChild(o);
+  });
+  sel.value = [...sel.options].some(o => +o.value === want) ? want : 0;
+  // chybné a štatistiky
+  const wrong = store.get('wrong', []).filter(i => i < Q.length);
   $('wrongBtn').disabled = !wrong.length;
-  $('wrongInfo').textContent = wrong.length ? `${wrong.length} ${wrong.length === 1 ? 'otázka' : wrong.length < 5 ? 'otázky' : 'otázok'} na zopakovanie.` : 'Zatiaľ žiadne chyby.';
+  $('wrongInfo').textContent = wrong.length ? `${wrong.length} ${plural(wrong.length, 'otázka', 'otázky', 'otázok')} na zopakovanie.` : 'Zatiaľ žiadne chyby.';
   const best = store.get('best', null);
   $('stBest').textContent = best == null ? '–' : best + ' %';
   $('stRuns').textContent = store.get('runs', 0);
   const m = store.get('mastery', {});
-  $('stMaster').textContent = `${Object.values(m).filter(v => v >= 2).length}/${Q.length}`;
+  $('stMaster').textContent = `${Object.entries(m).filter(([i, v]) => v >= 2 && i < Q.length).length}/${Q.length}`;
 }
+$('cnt').onchange = () => store.set('count', +$('cnt').value);
 
 // ---------- kvíz ----------
 let S = null; // stav aktuálneho kola
@@ -308,16 +641,19 @@ let tick = null;
 
 function start(mode) {
   if (mode === 'flash') return startFlash();
-  let ids = Q.map((_, i) => i);
-  if (mode === 'wrong') ids = store.get('wrong', []);
+  let ids = mode === 'wrong' ? store.get('wrong', []).filter(i => i < Q.length) : pool();
   if (!ids.length) return;
-  if ($('shQ').checked) ids = shuffle(ids);
+  const n = +$('cnt').value;
+  if (mode !== 'wrong' && n && ids.length > n) {
+    ids = shuffle(ids).slice(0, n);           // náhodný výber otázok
+    if (!$('shQ').checked) ids.sort((a, b) => a - b);
+  } else if ($('shQ').checked) ids = shuffle(ids);
   const items = ids.map(i => {
     let order = Q[i].a.map((_, k) => k);
     if ($('shA').checked) order = shuffle(order);
     return {i, order, picked: null};
   });
-  S = {mode: mode === 'wrong' ? 'practice' : mode, wrongRound: mode === 'wrong', items, pos: 0, t0: Date.now()};
+  S = {mode: mode === 'wrong' ? 'practice' : mode, origMode: mode, wrongRound: mode === 'wrong', items, pos: 0, t0: Date.now()};
   clearInterval(tick);
   $('timer').classList.toggle('hidden', S.mode !== 'exam');
   if (S.mode === 'exam') tick = setInterval(updTimer, 500);
@@ -332,12 +668,15 @@ function updTimer() {
   $('timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function topicName(q) { return SUB.topics && q.t ? SUB.topics[q.t] : ''; }
+
 function render() {
   const it = S.items[S.pos], q = Q[it.i];
   const n = S.items.length;
   $('counter').textContent = `${S.pos + 1}/${n}`;
   $('prog').style.width = `${(S.pos / n) * 100}%`;
-  $('qnum').textContent = S.wrongRound ? `Zopakovanie · otázka ${it.i + 1}` : `Otázka ${S.pos + 1}`;
+  const tn = topicName(q);
+  $('qnum').textContent = (S.wrongRound ? `Zopakovanie · otázka ${it.i + 1}` : `Otázka ${S.pos + 1}`) + (tn ? ` · ${tn}` : '');
   $('qtext').textContent = q.q;
   const box = $('opts');
   box.innerHTML = '';
@@ -364,6 +703,7 @@ function render() {
     fb.className = 'feedback show ' + (ok ? 'ok' : 'bad');
     fb.innerHTML = (ok ? '✅ Správne!' : `❌ Správne je: ${LETTERS[it.order.indexOf(q.c)]}`) + '<span class="why"></span>';
     fb.lastChild.textContent = q.why;
+    if (tn) { const s = document.createElement('span'); s.className = 'src'; s.textContent = '📖 Prezentácia: ' + tn; fb.lastChild.appendChild(document.createElement('br')); fb.lastChild.appendChild(s); }
   }
   $('prevBtn').disabled = S.pos === 0;
   const last = S.pos === n - 1;
@@ -378,6 +718,9 @@ function pick(k) {
   if (S.mode === 'practice') {
     const ok = k === Q[it.i].c;
     mastery(it.i, ok);
+    const w = new Set(store.get('wrong', []));   // chybu si zapamätáme hneď, aj keď kolo nedokončí
+    if (ok) w.delete(it.i); else w.add(it.i);
+    store.set('wrong', [...w].sort((a, b) => a - b));
     if (!ok) { $('qcard').classList.remove('shake'); void $('qcard').offsetWidth; $('qcard').classList.add('shake'); }
     if (navigator.vibrate) try { navigator.vibrate(ok ? 15 : [30, 40, 30]); } catch {}
   }
@@ -404,10 +747,13 @@ function finish() {
   }
   clearInterval(tick);
   const ok = S.items.filter(it => it.picked === Q[it.i].c);
-  const wrongIds = S.items.filter(it => it.picked !== Q[it.i].c).map(it => it.i);
+  const bad = S.items.filter(it => it.picked !== Q[it.i].c);
   if (S.mode === 'exam') S.items.forEach(it => mastery(it.i, it.picked === Q[it.i].c));
-  // chybné na zopakovanie: po kole „Len chybné“ ostanú len tie, ktoré boli znova zle
-  store.set('wrong', wrongIds.sort((a, b) => a - b));
+  // zoznam chybných: správne zodpovedané z neho vypadnú, nové chyby pribudnú (ostatné otázky ostanú)
+  const wrong = new Set(store.get('wrong', []));
+  ok.forEach(it => wrong.delete(it.i));
+  bad.forEach(it => wrong.add(it.i));
+  store.set('wrong', [...wrong].sort((a, b) => a - b));
   const pct = Math.round((ok.length / S.items.length) * 100);
   if (S.mode === 'exam' && !S.wrongRound) {
     store.set('runs', store.get('runs', 0) + 1);
@@ -416,19 +762,19 @@ function finish() {
   const secs = Math.floor((Date.now() - S.t0) / 1000);
   $('rmode').textContent = S.wrongRound ? 'Zopakovanie chybných' : S.mode === 'exam' ? 'Ostrý test' : 'Precvičovanie';
   $('rPct').textContent = '0';
-  $('rPts').textContent = `${ok.length * 2} z ${S.items.length * 2} bodov`;
+  $('rPts').textContent = `${ok.length * SUB.pts} z ${S.items.length * SUB.pts} bodov`;
   $('rTitle').textContent = pct === 100 ? 'Perfektné! 🏆' : pct >= 90 ? 'Výborne! 🎉' : pct >= 75 ? 'Veľmi dobre 👏' : pct >= 50 ? 'Dobrý základ 💪' : 'Ešte trochu tréningu 📚';
   $('rSub').textContent = `${ok.length} z ${S.items.length} správne · čas ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  $('wrongAgain').classList.toggle('hidden', !wrongIds.length);
+  $('wrongAgain').classList.toggle('hidden', !bad.length);
   const rv = $('review');
   rv.innerHTML = '';
-  if (wrongIds.length) {
+  if (bad.length) {
     const h = document.createElement('div');
     h.className = 'qnum';
     h.textContent = 'Kde si sa pomýlila';
     rv.appendChild(h);
   }
-  S.items.filter(it => it.picked !== Q[it.i].c).forEach(it => {
+  bad.forEach(it => {
     const q = Q[it.i];
     const d = document.createElement('div');
     d.className = 'rev';
@@ -436,7 +782,7 @@ function finish() {
     d.children[0].textContent = q.q;
     d.children[1].textContent = '✗ ' + (it.picked == null ? 'bez odpovede' : q.a[it.picked]);
     d.children[2].textContent = '✓ ' + q.a[q.c];
-    d.children[3].textContent = q.why;
+    d.children[3].textContent = q.why + (topicName(q) ? ` (📖 ${topicName(q)})` : '');
     rv.appendChild(d);
   });
   show('result');
@@ -469,23 +815,24 @@ $('nextBtn').onclick = () => { if (S.pos === S.items.length - 1) finish(); else 
 $('prevBtn').onclick = () => { if (S.pos > 0) { S.pos--; render(); } };
 $('quitBtn').onclick = () => { clearInterval(tick); S = null; refreshHome(); show('home'); };
 $('homeBtn').onclick = () => { refreshHome(); show('home'); };
-$('againBtn').onclick = () => start(S && S.wrongRound ? 'practice' : (S ? S.mode : 'practice'));
+$('againBtn').onclick = () => start(S ? S.origMode : 'practice');
 $('wrongAgain').onclick = () => start('wrong');
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => start(b.dataset.mode));
 
 // ---------- kartičky ----------
 let F = null;
 function startFlash() {
-  let ids = Q.map((_, i) => i);
+  let ids = pool();
+  if (!ids.length) return;
   if ($('shQ').checked) ids = shuffle(ids);
   F = {ids, pos: 0};
   show('flash');
   renderFlash();
 }
 function renderFlash() {
-  const i = F.ids[F.pos], q = Q[i];
+  const i = F.ids[F.pos], q = Q[i], tn = topicName(q);
   $('fcard').classList.remove('open');
-  $('fnum').textContent = `Kartička ${F.pos + 1} · otázka ${i + 1}`;
+  $('fnum').textContent = `Kartička ${F.pos + 1} · otázka ${i + 1}` + (tn ? ` · ${tn}` : '');
   $('fq').textContent = q.q;
   $('fa').textContent = '✓ ' + q.a[q.c];
   $('ftap').textContent = '👆 Ťukni a ukáže sa odpoveď';
@@ -539,7 +886,8 @@ function confetti() {
   })();
 }
 
-refreshHome();
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (SUBJECTS[h] && h !== SUBID) { setSubject(h); show('home'); } });
+setSubject(SUBJECTS[location.hash.slice(1)] ? location.hash.slice(1) : raw.get('pasTest.subject', 'pas'));
 </script>
 </body>
 </html>
